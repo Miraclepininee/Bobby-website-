@@ -1,0 +1,6 @@
+{
+  "name": "Breadman Lawn and Landscape",
+  "description": "Full-service lawn care, hardscaping, excavation, commercial lot sweeping, and snow management across Napanee, Belleville, Kingston, and Bath with online appointment booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

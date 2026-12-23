@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "Full client appointment request stored privately for admin review and scheduling.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^BMD-[0-9]{4}-[0-9]{4}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "maxLength": 20
+        },
+        "propertyType": {
+          "type": "string",
+          "enum": ["residential", "commercial", "multi-unit"],
+          "maxLength": 20
+        },
+        "primaryServiceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "primaryServiceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "addons": {
+          "type": "array",
+          "description": "Up to 10 selected service add-ons"
+        },
+        "urgency": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "budgetRange": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "estimatedBallpark": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "streetAddress": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 180
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 7,
+          "pattern": "^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z] [0-9][ABCEGHJ-NPRSTV-Z][0-9]$"
+        },
+        "propertySize": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "equipmentAccess": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "utilityLocateAware": {
+          "type": "boolean"
+        },
+        "gateInstructions": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "projectDescription": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "appointmentType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "preferredSlot": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80
+        },
+        "slotDocId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "preferredContact": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "referralSource": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "assignedCrew": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "ownerNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reference",
+        "status",
+        "propertyType",
+        "primaryServiceId",
+        "primaryServiceName",
+        "addons",
+        "urgency",
+        "budgetRange",
+        "estimatedBallpark",
+        "streetAddress",
+        "city",
+        "postalCode",
+        "propertySize",
+        "equipmentAccess",
+        "utilityLocateAware",
+        "gateInstructions",
+        "projectDescription",
+        "appointmentType",
+        "preferredDate",
+        "preferredSlot",
+        "slotDocId",
+        "preferredContact",
+        "fullName",
+        "companyName",
+        "phone",
+        "email",
+        "referralSource",
+        "assignedCrew",
+        "ownerNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingStatusPublic": {
+      "title": "BookingStatusPublic",
+      "description": "Zero-PII booking status summary allowing clients to check appointment status using their unique reference.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^BMD-[0-9]{4}-[0-9]{4}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "maxLength": 20
+        },
+        "primaryServiceName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "propertyType": {
+          "type": "string",
+          "enum": ["residential", "commercial", "multi-unit"],
+          "maxLength": 20
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "preferredSlot": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "appointmentType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "preferredContact": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "estimatedBallpark": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reference",
+        "status",
+        "primaryServiceName",
+        "propertyType",
+        "city",
+        "preferredDate",
+        "preferredSlot",
+        "appointmentType",
+        "preferredContact",
+        "estimatedBallpark",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AvailabilitySlot": {
+      "title": "AvailabilitySlot",
+      "description": "Zero-PII atomic slot lock document preventing double-booking of arrival windows.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^BMD-[0-9]{4}-[0-9]{4}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["date", "slot", "reference", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Console-managed allowlist of admin user IDs authorized to view and manage client bookings.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "maxLength": 20
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private booking records containing client PII. Public create with strict validation; admin-only read, list, update, and delete."
+    },
+    "/booking_status/{reference}": {
+      "schema": { "$ref": "#/entities/BookingStatusPublic" },
+      "description": "Zero-PII public status lookup record keyed by reference code. Public get only (no list); synced atomically on create and updated by admin."
+    },
+    "/availability/{slotId}": {
+      "schema": { "$ref": "#/entities/AvailabilitySlot" },
+      "description": "Zero-PII atomic slot lock preventing double-bookings. Public get/list scoped to date queries; create synced with booking; admin-only delete/update."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin role records. Read-only self check; writes disabled from client SDK."
+    }
+  }
+}

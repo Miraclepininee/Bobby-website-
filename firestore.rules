@@ -1,0 +1,242 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRef(ref) {
+      return ref is string && ref.size() == 13 && ref.matches('^BMD-[0-9]{4}-[0-9]{4}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'godwithcode@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStatus(status) {
+      return status in ['pending', 'confirmed', 'completed', 'cancelled'];
+    }
+
+    function isValidPropertyType(pt) {
+      return pt in ['residential', 'commercial', 'multi-unit'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidPostalCode(pc) {
+      return pc is string && pc.size() == 7 &&
+        pc.matches('^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z] [0-9][ABCEGHJ-NPRSTV-Z][0-9]$');
+    }
+
+    function isValidEmail(em) {
+      return em is string && em.size() >= 5 && em.size() <= 140 &&
+        em.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidAddons(addons) {
+      return addons is list && addons.size() <= 10 &&
+        (addons.size() == 0 || (addons[0] is string && addons[0].size() <= 80));
+    }
+
+    function isValidBookingData(data) {
+      return data.keys().hasAll([
+        'reference', 'status', 'propertyType', 'primaryServiceId', 'primaryServiceName',
+        'addons', 'urgency', 'budgetRange', 'estimatedBallpark',
+        'streetAddress', 'city', 'postalCode', 'propertySize', 'equipmentAccess',
+        'utilityLocateAware', 'gateInstructions', 'projectDescription',
+        'appointmentType', 'preferredDate', 'preferredSlot', 'slotDocId',
+        'preferredContact', 'fullName', 'companyName', 'phone', 'email',
+        'referralSource', 'assignedCrew', 'ownerNotes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'reference', 'status', 'propertyType', 'primaryServiceId', 'primaryServiceName',
+        'addons', 'urgency', 'budgetRange', 'estimatedBallpark',
+        'streetAddress', 'city', 'postalCode', 'propertySize', 'equipmentAccess',
+        'utilityLocateAware', 'gateInstructions', 'projectDescription',
+        'appointmentType', 'preferredDate', 'preferredSlot', 'slotDocId',
+        'preferredContact', 'fullName', 'companyName', 'phone', 'email',
+        'referralSource', 'assignedCrew', 'ownerNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidRef(data.reference) &&
+      isValidStatus(data.status) &&
+      isValidPropertyType(data.propertyType) &&
+      data.primaryServiceId is string && data.primaryServiceId.size() >= 2 && data.primaryServiceId.size() <= 64 &&
+      data.primaryServiceName is string && data.primaryServiceName.size() >= 2 && data.primaryServiceName.size() <= 120 &&
+      isValidAddons(data.addons) &&
+      data.urgency is string && data.urgency.size() <= 60 &&
+      data.budgetRange is string && data.budgetRange.size() <= 60 &&
+      data.estimatedBallpark is string && data.estimatedBallpark.size() <= 120 &&
+      data.streetAddress is string && data.streetAddress.size() >= 4 && data.streetAddress.size() <= 180 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      isValidPostalCode(data.postalCode) &&
+      data.propertySize is string && data.propertySize.size() <= 80 &&
+      data.equipmentAccess is string && data.equipmentAccess.size() <= 80 &&
+      data.utilityLocateAware is bool &&
+      data.gateInstructions is string && data.gateInstructions.size() <= 300 &&
+      data.projectDescription is string && data.projectDescription.size() <= 1500 &&
+      data.appointmentType is string && data.appointmentType.size() <= 80 &&
+      isValidDateStr(data.preferredDate) &&
+      data.preferredSlot is string && data.preferredSlot.size() >= 5 && data.preferredSlot.size() <= 80 &&
+      data.slotDocId is string && data.slotDocId.size() <= 40 &&
+      (data.slotDocId == '' || isValidId(data.slotDocId)) &&
+      data.preferredContact is string && data.preferredContact.size() <= 40 &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+      data.companyName is string && data.companyName.size() <= 120 &&
+      data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 40 &&
+      isValidEmail(data.email) &&
+      data.referralSource is string && data.referralSource.size() <= 80 &&
+      data.assignedCrew is string && data.assignedCrew.size() <= 100 &&
+      data.ownerNotes is string && data.ownerNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPublicStatusData(data) {
+      return data.keys().hasAll([
+        'reference', 'status', 'primaryServiceName', 'propertyType', 'city',
+        'preferredDate', 'preferredSlot', 'appointmentType', 'preferredContact',
+        'estimatedBallpark', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'reference', 'status', 'primaryServiceName', 'propertyType', 'city',
+        'preferredDate', 'preferredSlot', 'appointmentType', 'preferredContact',
+        'estimatedBallpark', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidRef(data.reference) &&
+      isValidStatus(data.status) &&
+      data.primaryServiceName is string && data.primaryServiceName.size() >= 2 && data.primaryServiceName.size() <= 120 &&
+      isValidPropertyType(data.propertyType) &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+      isValidDateStr(data.preferredDate) &&
+      data.preferredSlot is string && data.preferredSlot.size() >= 5 && data.preferredSlot.size() <= 80 &&
+      data.appointmentType is string && data.appointmentType.size() <= 80 &&
+      data.preferredContact is string && data.preferredContact.size() <= 40 &&
+      data.estimatedBallpark is string && data.estimatedBallpark.size() <= 120 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSlotLockData(data) {
+      return data.keys().hasAll(['date', 'slot', 'reference', 'createdAt']) &&
+        data.keys().hasOnly(['date', 'slot', 'reference', 'createdAt']) &&
+        isValidDateStr(data.date) &&
+        data.slot is string && data.slot.size() >= 5 && data.slot.size() <= 80 &&
+        isValidRef(data.reference) &&
+        data.createdAt is timestamp;
+    }
+
+    // Private PII bookings collection
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidRef(bookingId) &&
+        isValidBookingData(incoming()) &&
+        incoming().reference == bookingId &&
+        incoming().status == 'pending' &&
+        incoming().assignedCrew == '' &&
+        incoming().ownerNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/booking_status/$(bookingId)) &&
+        getAfter(/databases/$(database)/documents/booking_status/$(bookingId)).data.reference == bookingId &&
+        getAfter(/databases/$(database)/documents/booking_status/$(bookingId)).data.preferredDate == incoming().preferredDate &&
+        getAfter(/databases/$(database)/documents/booking_status/$(bookingId)).data.preferredSlot == incoming().preferredSlot &&
+        (
+          incoming().slotDocId == '' ||
+          (
+            existsAfter(/databases/$(database)/documents/availability/$(incoming().slotDocId)) &&
+            getAfter(/databases/$(database)/documents/availability/$(incoming().slotDocId)).data.reference == bookingId &&
+            getAfter(/databases/$(database)/documents/availability/$(incoming().slotDocId)).data.date == incoming().preferredDate &&
+            getAfter(/databases/$(database)/documents/availability/$(incoming().slotDocId)).data.slot == incoming().preferredSlot
+          )
+        );
+
+      allow update: if isValidId(bookingId) &&
+        isValidBookingData(incoming()) &&
+        isAdmin() &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'assignedCrew', 'ownerNotes', 'preferredDate', 'preferredSlot', 'slotDocId', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Zero-PII public status lookup (exact reference only; no listing)
+    match /booking_status/{reference} {
+      allow get: if isValidRef(reference);
+      allow list: if false;
+
+      allow create: if isValidRef(reference) &&
+        isValidPublicStatusData(incoming()) &&
+        incoming().reference == reference &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(reference)) &&
+        getAfter(/databases/$(database)/documents/bookings/$(reference)).data.primaryServiceName == incoming().primaryServiceName &&
+        getAfter(/databases/$(database)/documents/bookings/$(reference)).data.city == incoming().city;
+
+      allow update: if isValidRef(reference) &&
+        isValidPublicStatusData(incoming()) &&
+        isAdmin() &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'preferredDate', 'preferredSlot', 'updatedAt'
+        ]);
+
+      allow delete: if isValidRef(reference) && isAdmin();
+    }
+
+    // Zero-PII atomic slot locks preventing double-booking
+    match /availability/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if isValidDateStr(existing().date);
+
+      allow create: if isValidId(slotId) &&
+        isValidSlotLockData(incoming()) &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(incoming().reference)) &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().reference)).data.slotDocId == slotId;
+
+      allow update, delete: if isValidId(slotId) && isAdmin();
+    }
+
+    // Console-managed admin allowlist
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+  }
+}
